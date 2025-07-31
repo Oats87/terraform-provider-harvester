@@ -41,6 +41,7 @@ func NewClient(kubeConfig, kubeContext string) (*Client, error) {
 	copyConfig.GroupVersion = &kubeschema.GroupVersion{Group: "subresources.kubevirt.io", Version: "v1"}
 	copyConfig.APIPath = "/apis"
 	copyConfig.NegotiatedSerializer = scheme.Codecs.WithoutConversion()
+	copyConfig.QPS = -1 // try to disable the rate limiter.
 	restClient, err := rest.RESTClientFor(copyConfig)
 	if err != nil {
 		return nil, err
