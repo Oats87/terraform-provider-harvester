@@ -7,6 +7,8 @@ const (
 	FieldProviderBootstrap   = "bootstrap"
 	FieldProviderKubeConfig  = "kubeconfig"
 	FieldProviderKubeContext = "kubecontext"
+	FieldProviderQPS         = "qps"
+	FieldProviderBurst       = "burst"
 
 	FieldCommonName        = "name"
 	FieldCommonNamespace   = "namespace"

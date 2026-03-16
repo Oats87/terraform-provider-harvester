@@ -45,6 +45,18 @@ func Provider() *schema.Provider {
 				Default:     "",
 				Description: "name of the kubernetes context to use",
 			},
+			constants.FieldProviderQPS: {
+				Type:        schema.TypeFloat,
+				Optional:    true,
+				Default:     5.0,
+				Description: "Kubernetes API client queries per second limit. Set to -1 to disable rate limiting. Default is 5.",
+			},
+			constants.FieldProviderBurst: {
+				Type:        schema.TypeInt,
+				Optional:    true,
+				Default:     10,
+				Description: "Kubernetes API client burst limit for throttle. Default is 10.",
+			},
 		},
 		DataSourcesMap: map[string]*schema.Resource{
 			constants.ResourceTypeCloudInitSecret: cloudinitsecret.DataSourceCloudInitSecret(),
@@ -86,6 +98,8 @@ func providerConfig(ctx context.Context, d *schema.ResourceData) (interface{}, d
 	bootstrap := d.Get(constants.FieldProviderBootstrap).(bool)
 	kubeConfig := d.Get(constants.FieldProviderKubeConfig).(string)
 	kubeContext := d.Get(constants.FieldProviderKubeContext).(string)
+	qps := d.Get(constants.FieldProviderQPS).(float64)
+	burst := d.Get(constants.FieldProviderBurst).(int)
 	if bootstrap {
 		if kubeConfig != "" {
 			return nil, diag.Errorf("kubeconfig is not allowed when bootstrap is true")
@@ -97,6 +111,8 @@ func providerConfig(ctx context.Context, d *schema.ResourceData) (interface{}, d
 
 		return &config.Config{
 			Bootstrap: bootstrap,
+			QPS:       qps,
+			Burst:     burst,
 		}, nil
 	}
 
@@ -108,5 +124,7 @@ func providerConfig(ctx context.Context, d *schema.ResourceData) (interface{}, d
 	return &config.Config{
 		KubeConfig:  kubeConfig,
 		KubeContext: kubeContext,
+		QPS:         qps,
+		Burst:       burst,
 	}, nil
 }

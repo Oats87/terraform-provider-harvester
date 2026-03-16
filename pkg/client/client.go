@@ -27,7 +27,7 @@ type Client struct {
 	HarvesterLoadbalancerClient *harvloadbalancerclient.Clientset
 }
 
-func NewClient(kubeConfig, kubeContext string) (*Client, error) {
+func NewClient(kubeConfig, kubeContext string, qps float64, burst int) (*Client, error) {
 	var (
 		restConfig *rest.Config
 		err        error
@@ -39,11 +39,14 @@ func NewClient(kubeConfig, kubeContext string) (*Client, error) {
 		}
 	}
 
+	// Apply rate limiting configuration
+	restConfig.QPS = float32(qps)
+	restConfig.Burst = burst
+
 	copyConfig := rest.CopyConfig(restConfig)
 	copyConfig.GroupVersion = &kubeschema.GroupVersion{Group: "subresources.kubevirt.io", Version: "v1"}
 	copyConfig.APIPath = "/apis"
 	copyConfig.NegotiatedSerializer = scheme.Codecs.WithoutConversion()
-	copyConfig.QPS = -1 // try to disable the rate limiter.
 	restClient, err := rest.RESTClientFor(copyConfig)
 	if err != nil {
 		return nil, err

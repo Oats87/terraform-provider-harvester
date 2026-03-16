@@ -14,12 +14,14 @@ type Config struct {
 	Bootstrap   bool
 	KubeConfig  string
 	KubeContext string
+	QPS         float64
+	Burst       int
 	k8sClient   *client.Client
 }
 
 func (c *Config) K8sClient() (*client.Client, error) {
 	if c.k8sClient == nil {
-		k8sClient, err := client.NewClient(c.KubeConfig, c.KubeContext)
+		k8sClient, err := client.NewClient(c.KubeConfig, c.KubeContext, c.QPS, c.Burst)
 		if err != nil {
 			return nil, err
 		}

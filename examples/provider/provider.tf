@@ -20,4 +20,11 @@ provider "harvester" {
   # kubeconfig = "YXBpVmVyc2lvb...xvY2FsIgo="
 
   kubecontext = "mycontext"
+
+  # Kubernetes API rate limiting configuration
+  # qps: queries per second limit (default: 5, set to -1 to disable)
+  # burst: burst limit for throttle (default: 10)
+  #
+  # qps   = 20.0
+  # burst = 30
 }
